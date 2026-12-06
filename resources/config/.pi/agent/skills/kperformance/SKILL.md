@@ -11,6 +11,7 @@ description: 分析 Linux 内核的性能瓶颈，输出用户空间复现程序
 
 - KBUILD=build/x86_64
 - KIMAGE=$KBUILD/arch/x86/boot/bzImage
+- ROOTFS=~/workplaces/upstream/make_rootfs/out/ubuntu.qcow2
 - SHARE=~/workplaces/upstream/make_rootfs/share
 - LKML=~/Mail/lei/mm/
 
@@ -30,7 +31,13 @@ make O=$KBUILD -j$(nproc)
 
 - 测试
 
-virtme-ng --user root -p 8 -m 8G --run $KIMAGE --rwdir $SHARE -- '/path/to/test.sh'
+qemu-system-x86_64 -cpu host -m 8G -smp 8 -enable-kvm -nographic            \
+                   -netdev user,id=eth0,hostfwd=tcp::2222-:22,smb=$SHARE    \
+                   -device virtio-net,netdev=eth0                           \
+                   -hda $ROOTFS -kernel $KIMAGE                             \
+                   -append "root=/dev/sda1 rw console=ttyS0" &
+
+ssh root@localhost -p 2222 -- '/path/to/test.sh'
 
 ## 注意事项
 
