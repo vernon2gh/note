@@ -11,38 +11,42 @@ NUMA="						\
 EXTRA="-m 8G -smp 8 $NET"
 
 ARCH=$1
-DIR=$2
+KBUILD=$2
 
 if [ ! $ARCH ]; then
 	ARCH=x86_64
 fi
 
-if [ ! $DIR ]; then
+if [ ! $KBUILD ]; then
 	if [ $ARCH = "x86_64" ]; then
-		DIR=linux/build/x86_64
+		KBUILD=linux/build/x86_64
 	elif [ $ARCH = "arm64" ]; then
-		DIR=linux/build/arm64
+		KBUILD=linux/build/arm64
 	elif [ $ARCH = "riscv64" ]; then
-		DIR=linux/build/riscv64
+		KBUILD=linux/build/riscv64
 	fi
 fi
 
 if [ $ARCH = "x86_64" ]; then
 	#qemu-system-x86_64 -hda make_rootfs/out/rootfs.ext4	\
-	#	-kernel $DIR/arch/x86/boot/bzImage		\
+	#	-kernel $KBUILD/arch/x86/boot/bzImage		\
 	#	-append "root=/dev/sda rw console=ttyS0"	\
 	#	-enable-kvm -nographic $EXTRA
 
-	qemu-system-x86_64 -cpu host -hda make_rootfs/out/ubuntu.qcow2	\
-		-kernel $DIR/arch/x86/boot/bzImage		\
-		-append "root=/dev/sda1 rw console=ttyS0"	\
-		-enable-kvm -nographic $EXTRA
-
-	#qemu-system-x86_64 -hda make_rootfs/out/fedora.qcow2			\
-	#	-kernel $DIR/arch/x86/boot/bzImage				\
-	#	-initrd make_rootfs/out/fedora-initramfs.img			\
-	#	-append "root=/dev/mapper/systemVG-LVRoot rw console=ttyS0"	\
+	#qemu-system-x86_64 -cpu host -hda make_rootfs/out/ubuntu.qcow2	\
+	#	-kernel $KBUILD/arch/x86/boot/bzImage		\
+	#	-append "root=/dev/sda1 rw console=ttyS0"	\
 	#	-enable-kvm -nographic $EXTRA
+
+	KV=$(ls -1td $KBUILD/lib/modules/*/ | head -1 | xargs -I{} basename {})
+	if [ ! -z "$KV" ]; then
+		dracut -f -k $KBUILD/lib/modules/$KV $KBUILD/initramfs.img $KV 2> /dev/null
+	fi
+	qemu-system-x86_64 -cpu host -hda make_rootfs/out/fedora.qcow2		\
+		-kernel $KBUILD/arch/x86/boot/bzImage				\
+		-initrd $KBUILD/initramfs.img					\
+		-append "root=/dev/mapper/systemVG-LVRoot rw console=ttyS0"	\
+		-enable-kvm -nographic $EXTRA
 fi
 
 if [ $ARCH = "arm64" ]; then
@@ -52,7 +56,7 @@ if [ $ARCH = "arm64" ]; then
 
 	qemu-system-aarch64 -M virt -cpu cortex-a57		\
 		-hda make_rootfs/out/rootfs.ext4		\
-		-kernel $DIR/arch/arm64/boot/Image $DTB		\
+		-kernel $KBUILD/arch/arm64/boot/Image $DTB	\
 		-append "root=/dev/vda rw console=ttyAMA0"	\
 		-nographic $EXTRA
 fi
@@ -60,7 +64,7 @@ fi
 if [ $ARCH = "riscv64" ]; then
 	qemu-system-riscv64 -M virt						\
 		-drive file=make_rootfs/out/rootfs.ext4,format=raw,id=hd0 -device virtio-blk-device,drive=hd0	\
-		-kernel $DIR/arch/riscv/boot/Image				\
+		-kernel $KBUILD/arch/riscv/boot/Image				\
 		-append "root=/dev/vda rw console=ttyS0"			\
 		-nographic $EXTRA
 fi

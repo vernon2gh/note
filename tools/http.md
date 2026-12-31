@@ -24,7 +24,10 @@ $ dnf install httpd
 以搭建 `mmtests-mirror` Apache HTTP 服务器为例
 
 ```bash
-$ echo "127.0.0.1 mcp" >> /etc/hosts              ## 可选
+$ echo "127.0.0.1 mcp" >> /etc/hosts              ## localhost
+or
+$ echo '10.0.2.2 mcp'  >> /etc/hosts              ## QEMU
+
 $ mkdir /var/www/mmtests-mirror
 $ cat /etc/httpd/conf.d/mmtests-mirror.conf
 Alias /mmtests-mirror/ "/var/www/mmtests-mirror/" ## 将 /var/www/mmtests-mirror 映射到 http://mcp/mmtests-mirror
