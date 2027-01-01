@@ -13,6 +13,10 @@ EXTRA="-m 8G -smp 8 $NET"
 ARCH=$1
 KBUILD=$2
 
+if [ "$(id -u)" -ne 0 ]; then
+	exec sudo -- "$0" "$@"
+fi
+
 if [ ! $ARCH ]; then
 	ARCH=x86_64
 fi
