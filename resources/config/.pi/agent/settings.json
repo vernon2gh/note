@@ -1,8 +1,9 @@
 {
-  "lastChangelogVersion": "1.10.0",
+  "lastChangelogVersion": "1.12.0",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@czottmann/pi-automode\",\"scope\":\"user\"}": "1.18.0",
-    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0"
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0",
+    "{\"source\":\"npm:@giladbarnea/pi-simple-team\",\"scope\":\"user\"}": "2.0.68"
   },
   "theme": "dark",
   "defaultProvider": "deepseek",
